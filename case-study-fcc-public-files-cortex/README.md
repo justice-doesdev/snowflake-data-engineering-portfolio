@@ -1,101 +1,81 @@
-# FCC Public Files → Structured Data with Snowflake Cortex
+# Public Records Intelligence with Snowflake Cortex
 
-> Personal project built entirely on FCC public inspection files, which are public records. Unlike the sanitized case studies in this portfolio, nothing here is derived from employer systems: the data source, the documents, and the SQL are all public by construction.
+A Snowflake SQL reference implementation for turning scanned FCC public inspection filings into structured analytical data.
 
-## Problem
+**Status: incomplete reference implementation.** The repository provides reviewable SQL and an architecture for document processing. It does not include evidence of a successful end-to-end deployment, a hosted application, a completed accuracy benchmark, or measured processing costs. Review the implementation boundaries below before running it.
 
-Every US broadcast television station must maintain a public inspection file with the FCC, including its political advertising orders. The archive holds advertiser names, flight dates, program placements, and per-spot rates — genuinely useful public-records data that is effectively unreadable at scale because it lives in scanned PDFs.
+## Business problem
 
-The engineering problem is not "read a PDF." It is that a single station's file mixes at least three document types with different semantics, the documents are scans and faxes rather than clean digital forms, and a rate table parsed incorrectly produces confidently wrong dollar figures. Getting a number out is easy; knowing whether to trust it is the work.
+Scanned filings contain useful facts in inconsistent layouts. A useful data product must preserve document identity, distinguish document types, extract fields, and check the results before publishing them. Agreement forms, media orders, and invoices need different validation expectations.
 
-## Data Basis
+This project is the document-AI example in my [data and AI systems portfolio](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio). The public code is a reference for reviewing engineering decisions, not a copy of an employer deployment.
 
-FCC public inspection files, retrieved through the FCC's official public metadata API and file host — both unauthenticated, both intended for programmatic access. The pipeline uses only those official endpoints. The FCC's web UI sits behind bot protection, and the correct response is to use the published API rather than to defeat the protection.
+## Architecture and stack
 
-Three document types drive the design:
-
-| Document type | Carries rates? | Extraction implication |
-|---|---|---|
-| Agreement form | No, by design | A missing rate is expected, not a defect |
-| Media order | Yes, multi-page rate tables | The richest and hardest target |
-| Invoice | Yes, what actually aired | Reconciles against the order |
-
-Classification therefore has to happen before extraction, or the quality metrics are meaningless.
-
-## Architecture
+Snowflake hosts the intended workflow: Python/Snowpark procedures retrieve files through restricted external access, Cortex functions parse and classify documents, SQL procedures extract fields, and views apply quality rules. Snowflake tasks define the scheduled sequence.
 
 ```mermaid
 flowchart LR
-    A[FCC metadata API] --> B[Filing catalog]
-    B --> C[Download to stage]
-    C --> D[Cortex AI_PARSE_DOCUMENT]
-    D --> E[Classify document type]
-    E --> F[Extract orders and spots]
-    F --> G{Validation}
-    G -->|pass| H[Published analytics views]
-    G -->|fail| I[Quality exception view]
-    J[Daily scheduled task] --> A
+    A[FCC public metadata] --> B[Filing catalog]
+    B --> C[Download log and PDF stage]
+    C --> D[Cortex layout parsing]
+    D --> E[Document classification]
+    E --> F[Order extraction]
+    F -. Spot insertion still required .-> G[Spot table]
+    G --> H[Quality exception and clean views]
 ```
 
-Everything runs inside one Snowflake database across three schemas — `RAW` for staged PDFs and the download log, `PARSED` for Cortex layout output and classification, `ANALYTICS` for extracted orders, spot line items, and the exception view. There is no infrastructure outside Snowflake: no external orchestrator, no separate OCR service, no application tier.
+The database has three schemas: `RAW` for source catalog and files, `PARSED` for layout and classification, and `ANALYTICS` for extracted records and views. The diagram distinguishes the intended data flow from the missing spot-population step.
 
-## Engineering Decisions
+## What is implemented
 
-| Decision | Reason | Tradeoff |
+| File | Present in the code | Remaining boundary |
 |---|---|---|
-| Use the official metadata API, never the web UI | The published endpoints serve the same documents over plain HTTP | Coverage is bounded by what the API exposes |
-| Restrict outbound access to FCC hostnames | An external access integration should not be a general-purpose internet door | Requires `ACCOUNTADMIN` once, at setup |
-| Log every download with status, size, and SHA-256 | Makes re-runs idempotent and gaps visible | Storage overhead for the log |
-| Parse in `LAYOUT` mode | Rate tables are meaningless without preserved table structure | More verbose output than plain text mode |
-| Classify before extracting | A missing rate means different things on different document types | An extra Cortex call per document |
-| Quarantine failing rows instead of dropping or publishing them | Dirty data must never masquerade as clean data | Published views under-report until exceptions are worked |
-| Let a failed task step log without blocking later steps | One bad document should not halt the nightly cycle | Partial-completion states need monitoring |
+| [01_setup.sql](sql/01_setup.sql) | Database, schemas, stage, warehouse, network rule, integration, download log | Deployment privileges, grants, costs, and account compatibility require validation |
+| [02_catalog.sql](sql/02_catalog.sql) | Station lookup, folder traversal, filing-catalog inserts | Catalog writes append; repeat-run deduplication and current endpoint behavior need validation |
+| [03_download.sql](sql/03_download.sql) | PDF signature check, SHA-256 logging, skip for an existing successful file ID | A stored checksum is not a remote-change check; retries and changed-file handling need work |
+| [04_parse.sql](sql/04_parse.sql) | Cortex layout parsing and parse-error field | Live function behavior and retry/error coverage have not been verified here |
+| [05_extract.sql](sql/05_extract.sql) | Classification, ORDERS and SPOTS tables, order-level extraction procedure | The prompt requests spots, but the procedure never inserts them into SPOTS |
+| [06_quality.sql](sql/06_quality.sql) | Named spot exceptions, filtered views, daily document/page counts | Null completeness, date ordering, identity handling, and broader reconciliation need strengthening |
+| [07_schedule.sql](sql/07_schedule.sql) | Dependent catalog, download, parse, and extraction tasks | Station configuration and task failure/recovery behavior need deployment testing |
 
-## Public-Safe Pattern
+The quality views are a starting point. They do not establish that every invalid row is excluded. In particular, the clean-order view checks only for a non-null flight start, and missing spot values can evade some predicates.
 
-The [SQL](sql/) is numbered in execution order and runs against public data as written:
+## Design decisions
 
-| File | Role |
-|---|---|
-| [`01_setup.sql`](sql/01_setup.sql) | Database, schemas, right-sized warehouse, hostname-restricted external access |
-| [`02_catalog.sql`](sql/02_catalog.sql) | Enumerate filings per station and cycle from the public API |
-| [`03_download.sql`](sql/03_download.sql) | Idempotent, checksummed retrieval into an internal stage |
-| [`04_parse.sql`](sql/04_parse.sql) | `AI_PARSE_DOCUMENT` in `LAYOUT` mode; unparseable files recorded, not dropped |
-| [`05_extract.sql`](sql/05_extract.sql) | Classification, then order-level and spot-level extraction |
-| [`06_quality.sql`](sql/06_quality.sql) | Named exception reasons; failing rows held out of published views |
-| [`07_schedule.sql`](sql/07_schedule.sql) | Daily task chain with per-step outcome logging |
+| Decision | Purpose | Tradeoff |
+|---|---|---|
+| Restricted FCC hostname egress | Limit outbound retrieval scope | API responses, redirects, and host coverage still need validation |
+| Preserve document identity and download outcomes | Support traceability and recovery | Logs alone do not establish complete idempotency |
+| Classify documents before extraction | Apply expectations that match the document type | Classification adds model uncertainty |
+| Separate exceptions from published views | Make bad or incomplete results reviewable | Publication safety depends on complete validation rules |
+| Keep orchestration in Snowflake | Reduce the number of runtime components | Account permissions, task semantics, and telemetry remain operational responsibilities |
 
-## Accuracy and Cost
+## Accuracy, cost, and production evidence
 
-Both are reported as measured figures from a given corpus, not asserted here.
+No accuracy percentage or cost-per-document result is claimed. A defensible benchmark needs an annotated public corpus, field-level scoring by document type, retained error cases, and a reproducible scoring command.
 
-Accuracy is scored against a hand-annotated ground truth: sample 30–50 documents stratified across the three document types, annotate the target fields, then score field-level extraction — exact match for rates and dates, normalized match for names — and publish the confusion cases alongside the headline number.
+`ANALYTICS.PROCESSING_COST` currently counts documents and pages by day. It contains no credit or currency consumption, so it cannot support a measured monetary cost claim.
 
-Cortex document parsing is priced per page, so cost scales with corpus size and nothing else. The pipeline records per-document credit consumption, which makes cost-per-document a measured output of a run rather than an estimate.
+The task graph expresses dependencies; it does not implement a general guarantee that failures cannot block downstream processing. Error isolation, retries, and partial-run recovery need explicit validation.
 
-## Runbook
+## Review and completion order
 
-1. Confirm the catalog step found the expected filings for the station and cycle.
-2. Check the download log for non-200 statuses and byte-size anomalies before parsing.
-3. Verify page counts on parse output; a one-page result for a known multi-page order is a red flag.
-4. Review the classification distribution — an implausible split usually means layout extraction degraded.
-5. Query the exception view by reason before trusting any published totals.
-6. Work exceptions by category rather than row by row; most cluster into a few root causes.
-7. Re-run only the affected step; downloads are idempotent and parses are keyed by file.
+1. Read the numbered SQL files without executing them.
+2. Validate FCC endpoints, Snowflake function signatures, model availability, and grants in an isolated account.
+3. Deduplicate catalog writes and define changed-file and retry behavior.
+4. Persist extracted spot rows and connect them to their source documents.
+5. Complete document-specific validation, including required fields, nulls, date order, and arithmetic.
+6. Configure the station without relying on an interactive session variable in scheduled execution.
+7. Run a small public corpus manually before enabling scheduled tasks.
+8. Publish reproducible accuracy results, usage attribution, run outcomes, and recovery evidence.
 
-## Failure Modes
+These steps can create Snowflake objects, use external access, and incur compute/model charges. The repository does not provide a verified one-command demo.
 
-- multi-page rate schedules split across page breaks and lose row context;
-- two-digit years OCR into the wrong century, producing plausible but wrong flight dates;
-- multi-tier rate cards carry ambiguous semantics that no single extraction rule resolves;
-- agreement forms are scored as extraction failures when they carry no rates by design;
-- arithmetic that does not reconcile is published because nothing checks it;
-- a nightly run partially completes and the gap is invisible without per-step logging.
+## What this showcases
 
-## What I Would Improve Next
+The engineering story is the path from messy source documents to a governed data product: source discovery, AI interpretation, deterministic validation, exception review, and operational ownership. Business impact should be demonstrated with a verified run and approved evidence before assigning production scale or measured savings.
 
-Page-break-aware table stitching, an explicit century-resolution rule tied to the filing cycle, per-document-type accuracy targets rather than one blended number, reconciliation of invoices against their originating orders, alerting on exception-rate drift, and a broader annotated corpus to make the accuracy figure statistically meaningful.
+## Public-data and confidentiality boundary
 
-## Note on Scope
-
-The data is public records, retrieved through official public endpoints. No access control is circumvented anywhere in this pipeline. This is a personal engineering project; the views and code are my own and not those of any employer, and no employer system, document, identifier, or figure appears in it.
+Use public FCC filings or synthetic fixtures in demonstrations. Do not add employer code, internal object names, account details, business strategy, private logs, or production screenshots. A reference implementation and any separately described enterprise experience must retain their distinct implementation status.
