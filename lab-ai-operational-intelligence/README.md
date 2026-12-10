@@ -2,6 +2,12 @@
 
 > Public-safe reference architecture. All object names, incidents, thresholds, and examples are synthetic. This lab demonstrates system design patterns; it does not reproduce an employer implementation.
 
+## Implementation status
+
+The Python orchestrator is a deterministic reference demo using synthetic evidence. It does not call a model, connect to Snowflake, invoke Cortex Analyst/Search, or execute an approved action. State-changing tools are rejected by the demo policy; the approval queue and executor are architecture designs.
+
+Run the local reference demo with `python3 python/agent_orchestrator.py` and the small harness with `python3 python/evaluate_cases.py` from this directory. The harness auto-scores only the schema-drift fixture. Other fixtures are explicitly unscored; its state-change check inspects an expectation flag rather than attempting a prohibited action. Passing that harness does not validate live retrieval, authorization, or production readiness.
+
 ## Problem
 
 Data platforms already generate the evidence needed to investigate many operational problems: task history, query history, schema changes, data-quality exceptions, cost anomalies, deployment metadata, runbooks, and incident notes. The hard part is turning that evidence into a system that can answer useful questions quickly **without giving an AI model uncontrolled authority over the platform**.
