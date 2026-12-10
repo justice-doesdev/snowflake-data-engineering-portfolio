@@ -1,4 +1,4 @@
-# Vince Justice — Data Platform & AI Systems Engineering Portfolio
+# Vince Justice — AI & Data Systems Engineering
 
 [![Projects](https://img.shields.io/badge/projects-10-2563eb)](#projects)
 [![Focus](https://img.shields.io/badge/focus-Snowflake%20%7C%20Cortex%20AI%20%7C%20Data%20Platforms-0ea5e9)](#about-this-portfolio)
@@ -7,6 +7,18 @@
 I design production-oriented data platforms and AI systems with an emphasis on architecture, observability, governance, operational controls, and maintainable handoffs. The Snowflake examples use synthetic names and data unless explicitly labeled as public-records work; they demonstrate reusable engineering patterns without disclosing employer systems.
 
 > Reference implementations only. Review permissions, costs, thresholds, evaluation criteria, and operational controls before using any pattern in production.
+
+## Selected showcase
+
+Use these examples together: [Public Records Intelligence](case-study-fcc-public-files-cortex/) for document AI and validation, [ANI Mystique](https://github.com/justice-doesdev/ani-mystique-demo) for application code, and [Operational Intelligence](lab-ai-operational-intelligence/) for bounded agent design.
+
+| Example | Verified repository contents | Implementation status |
+|---|---|---|
+| Public Records Intelligence | Numbered SQL for retrieval, parsing, order extraction, quality views, and task definitions | Incomplete reference: spot insertion and measured accuracy/cost evidence are absent |
+| ANI Mystique | Python/Streamlit application, synthetic CSV, analytical context builder, optional Gemini integration, local fallback | Application demo; hosted production operation has not been verified |
+| Operational Intelligence | Synthetic Python orchestrator, tool policy, semantic model, evaluation fixtures | Deterministic reference demo; live Cortex integration and action executor remain design work |
+
+The public artifacts do not establish a shipped production service. Read each implementation's status before treating its architecture or intended outcomes as deployed behavior.
 
 ## Start Here
 
@@ -78,9 +90,9 @@ A boundary-first design for cross-platform query access, controlled BI writeback
 
 #### FCC Public Files → Structured Data with Snowflake Cortex
 
-A pipeline that turns scanned FCC political-advertising filings — public records, and hostile to automation — into structured order and spot-level data entirely inside Snowflake. Documents are classified before extraction, because a missing rate means one thing on an agreement form and another on a media order, and rows that fail validation are quarantined rather than published.
+A reference implementation for classifying scanned public filings, extracting order fields, and applying SQL quality checks. The current procedure does not populate spot rows, and its validation, retry behavior, accuracy evaluation, and cost attribution need completion.
 
-Unlike the sanitized case studies, this project runs on genuine public-records data. It uses only the FCC's official public API and file host.
+The code targets FCC public metadata and document endpoints. Successful live execution and production operation have not been verified in this public package.
 
 **Signals:** Snowflake Cortex · document AI · OCR quality gates · classification · external access integration · task orchestration
 
