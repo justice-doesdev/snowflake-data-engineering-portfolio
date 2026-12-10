@@ -1,33 +1,27 @@
-# Hi, I'm Vince
+# Hi, I'm Vince Justice
 
-I design data platforms and AI systems with a strong Snowflake foundation. My work sits at the intersection of data engineering, architecture, operational intelligence, and applied AI — building systems that are useful on the happy path and understandable when something fails.
+## AI & Data Systems Engineering
 
-That includes pipelines, orchestration, access control, cost visibility, semantic layers, retrieval, AI-assisted analysis, and the operational controls that make automation safe to run in production.
+I build Snowflake data platforms, Python applications, and AI-assisted workflows. My work connects API ingestion, data modeling, analytics, and operational controls so that the result can be understood, checked, and maintained.
 
-Everything here uses synthetic names and data unless a project explicitly says it uses public records. The patterns are real; employer and client details are not.
+## Selected work
 
-## What I'm Building Toward
-
-I'm especially interested in roles where data engineering meets AI systems architecture: governed retrieval, semantic models, agent/tool orchestration, observability, evaluation, and human approval for sensitive actions.
-
-## What's here
-
-| Project | What it is | Stack / signals |
+| Project | What to review | Public implementation status |
 |---|---|---|
-| [Snowflake Data Engineering Portfolio](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio) | Architecture-oriented case studies and labs covering operational intelligence, task orchestration, governance, revenue access, BI integrations, cost, ETL hardening, reconciliation, and Cortex AI. | Snowflake SQL, Cortex AI, architecture, governance, observability |
-| [ANI Mystique Demo](https://github.com/justice-doesdev/ani-mystique-demo) | A paid-media analytics application you can query in plain English. Runs locally without an API key and can optionally use Gemini. | Python, Streamlit, analytics, LLM integration |
+| [Public Records Intelligence with Snowflake Cortex](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio/tree/main/case-study-fcc-public-files-cortex) | Document discovery, layout parsing, classification, extraction, and quality controls | SQL reference implementation with documented completion gaps; no verified public production deployment |
+| [ANI Mystique](https://github.com/justice-doesdev/ani-mystique-demo) | Python/Streamlit dashboard, filtered analytical context, optional Gemini integration, and local fallback answers | Application source and synthetic sample data; no hosted production link verified |
+| [Operational Intelligence](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio/tree/main/lab-ai-operational-intelligence) | Structured telemetry, retrieval architecture, bounded tools, and approval design | Synthetic Python reference demo; Cortex integration and action execution are design work |
 
-## How I Tend to Work
+The [full portfolio](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio) also covers task orchestration, access governance, BI integrations, cost observability, incremental loads, and reconciliation.
 
-- Figure out who's going to get paged before deciding what to automate.
-- Treat observability, permissions, failure handling, and recovery as part of the architecture rather than cleanup work.
-- Separate AI reasoning from operational authority; recommendations can be automated more aggressively than state-changing actions.
-- Write the runbook and failure cases alongside the implementation, not after.
-- Keep reference implementations small enough that another engineer can review the whole thing.
-- Be explicit about tradeoffs and what I would improve next.
+## Engineering approach
 
-## Where to Start
+- Start with the business question and the data needed to answer it.
+- Inspect AI-assisted implementations and validate their assumptions.
+- Make uncertainty, failure states, and data-quality exceptions visible.
+- Keep tool permissions narrow and state-changing actions explicit.
+- Write the runbook and handoff alongside the implementation.
 
-For AI systems architecture, start with the [Operational Intelligence AI System](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio/tree/main/lab-ai-operational-intelligence) once it lands on `main`.
+## Scope
 
-For a deeper Snowflake/data-platform view, use the [portfolio index](https://github.com/justice-doesdev/snowflake-data-engineering-portfolio). If you'd rather click around a running application, go to [ANI Mystique](https://github.com/justice-doesdev/ani-mystique-demo).
+The public examples use synthetic data and names or describe public-records processing. Reference code and architecture labs are labeled by their actual implementation status. They do not establish that an employer system or a public production service has been deployed.
