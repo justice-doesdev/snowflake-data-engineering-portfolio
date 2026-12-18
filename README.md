@@ -1,6 +1,6 @@
 # Vince Justice — AI & Data Systems Engineering
 
-[![Projects](https://img.shields.io/badge/projects-10-2563eb)](#projects)
+[![Projects](https://img.shields.io/badge/projects-11-2563eb)](#projects)
 [![Focus](https://img.shields.io/badge/focus-Snowflake%20%7C%20Cortex%20AI%20%7C%20Data%20Platforms-0ea5e9)](#about-this-portfolio)
 [![Safety](https://img.shields.io/badge/data-synthetic%20%2B%20public%20records-16a34a)](docs/redaction-policy.md)
 
@@ -10,10 +10,11 @@ I design production-oriented data platforms and AI systems with an emphasis on a
 
 ## Selected showcase
 
-Use these examples together: [Public Records Intelligence](case-study-fcc-public-files-cortex/) for document AI and validation, [ANI Mystique](https://github.com/justice-doesdev/ani-mystique-demo) for application code, and [Operational Intelligence](lab-ai-operational-intelligence/) for bounded agent design.
+Use these examples together: [Lighthouse](case-study-lighthouse/) for measured agentic operations, [Public Records Intelligence](case-study-fcc-public-files-cortex/) for document AI and validation, [ANI Mystique](https://github.com/justice-doesdev/ani-mystique-demo) for application code, and [Operational Intelligence](lab-ai-operational-intelligence/) for bounded agent design.
 
 | Example | Verified repository contents | Implementation status |
 |---|---|---|
+| Lighthouse | Governed cross-account telemetry snapshot, operations console, scheduled per-user LLM analysis, evaluation controls, and measured before/after result | Implemented case study; advisory-only agent with human-approved changes |
 | Public Records Intelligence | Numbered SQL for retrieval, parsing, order extraction, quality views, and task definitions | Incomplete reference: spot insertion and measured accuracy/cost evidence are absent |
 | ANI Mystique | Python/Streamlit application, synthetic CSV, analytical context builder, optional Gemini integration, local fallback | Application demo; hosted production operation has not been verified |
 | Operational Intelligence | Synthetic Python orchestrator, tool policy, semantic model, evaluation fixtures | Deterministic reference demo; live Cortex integration and action executor remain design work |
@@ -24,6 +25,7 @@ The public artifacts do not establish a shipped production service. Read each im
 
 | If you want to see… | Start with | What it demonstrates |
 |---|---|---|
+| A measured agentic AI implementation | [Lighthouse](case-study-lighthouse/) | Governed telemetry, structured-data grounding, scheduled analysis, evaluation, human approval, measured cost reduction |
 | AI systems architecture | [Operational Intelligence AI System](lab-ai-operational-intelligence/) | Cortex Analyst + Search, agent orchestration, tool boundaries, approval controls, evaluation |
 | A working data + AI application | [ANI Mystique Demo](https://github.com/justice-doesdev/ani-mystique-demo) | Streamlit, Python, synthetic campaign analytics, optional LLM integration |
 | Document AI over messy real documents | [FCC Public Files → Cortex](case-study-fcc-public-files-cortex/) | Cortex document parsing, classification before extraction, quality quarantine |
@@ -39,6 +41,16 @@ The public artifacts do not establish a shipped production service. Read each im
 ## Projects
 
 ### AI Systems Architecture
+
+#### Lighthouse: From Platform Telemetry to Agentic Efficiency Guidance
+
+A production-oriented case study in consolidating six accounts of platform telemetry into one governed nightly snapshot, then using a scheduled LLM agent to deliver evidence-grounded, per-user recommendations every morning.
+
+The implementation reduced Lighthouse's own idle console compute from approximately **7.2 to 0.14 credits per day**—about a **98% reduction** across the measured before-and-after windows. The agent is advisory only: it retrieves structured snapshot data, follows a fixed output schema, and leaves every platform change to human review.
+
+**Signals:** Snowflake telemetry · agentic AI · structured-data grounding · evaluation · prompt versioning · FinOps · RBAC · human-in-the-loop
+
+[Explore the case study and full PDF →](case-study-lighthouse/)
 
 #### Operational Intelligence AI System
 
@@ -166,6 +178,7 @@ Every Snowflake guide or case study includes most of the following:
 ├── docs/faq.md                                # Portfolio-wide FAQ
 ├── docs/redaction-policy.md                   # Public-safety rules
 ├── lab-ai-operational-intelligence/           # AI systems architecture reference lab
+├── case-study-lighthouse/                      # Measured agentic platform-efficiency case study
 ├── case-study-revenue-access-layer/           # Recent-work case study
 ├── case-study-task-orchestration-operations/  # Recent-work case study
 ├── case-study-snowflake-platform-governance/  # Recent-work case study
